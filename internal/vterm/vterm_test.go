@@ -2,6 +2,8 @@ package vterm
 
 import (
 	"errors"
+	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,6 +14,7 @@ import (
 	"time"
 
 	uv "github.com/charmbracelet/ultraviolet"
+	"github.com/creack/pty"
 )
 
 // screenHas waits for text to show on the screen.
@@ -146,6 +149,36 @@ func TestAProgramThatIsNotThereIsAnError(t *testing.T) {
 	}
 	if _, err := Start(t.TempDir(), nil, nil, 20, 5); err == nil {
 		t.Error("no error for an empty command")
+	}
+}
+
+func TestAStartTheKernelRefusesOnceIsTriedOnceMore(t *testing.T) {
+	refused := &fs.PathError{Op: "fork/exec", Path: "/bin/sh", Err: syscall.EPERM}
+	original := startPTY
+	t.Cleanup(func() { startPTY = original })
+	tries := 0
+	startPTY = func(cmd *exec.Cmd, ws *pty.Winsize) (*os.File, error) {
+		tries++
+		if tries == 1 {
+			// As pty does, the failed start leaves the command writing elsewhere.
+			cmd.Stdout = io.Discard
+			return nil, refused
+		}
+		return original(cmd, ws)
+	}
+	s := start(t, `echo "started"`, 40, 5)
+	screenHas(t, s, "started")
+	if tries != 2 {
+		t.Errorf("tried %d times", tries)
+	}
+
+	tries = 0
+	startPTY = func(*exec.Cmd, *pty.Winsize) (*os.File, error) {
+		tries++
+		return nil, refused
+	}
+	if _, err := Start(t.TempDir(), []string{"sh", "-c", "true"}, os.Environ(), 40, 5); !errors.Is(err, syscall.EPERM) || tries != 2 {
+		t.Errorf("err = %v after %d tries", err, tries)
 	}
 }
 

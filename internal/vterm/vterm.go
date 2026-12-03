@@ -64,12 +64,12 @@ func Start(dir string, argv []string, env []string, cols, rows int) (*Session, e
 		return nil, errors.New("no command to run")
 	}
 	cols, rows = max(cols, 1), max(rows, 1)
-	cmd := exec.Command(argv[0], argv[1:]...)
-	cmd.Dir = dir
-	cmd.Env = append(append([]string(nil), env...), "TERM=xterm-256color", "COLORTERM=truecolor")
-	// The program leads a session of its own, with the pseudo-terminal as its terminal, so ctrl+c
-	// reaches it and everything it starts, and Stop can signal them all.
-	started, err := pty.StartWithSize(cmd, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)})
+	cmd, started, err := startInTerminal(dir, argv, env, cols, rows)
+	// On Linux the kernel now and then refuses a new pseudo-terminal as the program's terminal,
+	// and the start fails with EPERM. A second pseudo-terminal is taken.
+	if errors.Is(err, syscall.EPERM) {
+		cmd, started, err = startInTerminal(dir, argv, env, cols, rows)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -112,6 +112,21 @@ func Start(dir string, argv []string, env []string, cols, rows int) (*Session, e
 	}()
 	go s.wait()
 	return s, nil
+}
+
+// startPTY starts a command on a new pseudo-terminal. Tests replace it.
+var startPTY = pty.StartWithSize
+
+// startInTerminal runs argv on a new pseudo-terminal and gives the main side. Each call builds its
+// own command, because a failed start leaves the old one holding the closed terminal.
+func startInTerminal(dir string, argv, env []string, cols, rows int) (*exec.Cmd, *os.File, error) {
+	cmd := exec.Command(argv[0], argv[1:]...)
+	cmd.Dir = dir
+	cmd.Env = append(append([]string(nil), env...), "TERM=xterm-256color", "COLORTERM=truecolor")
+	// The program leads a session of its own, with the pseudo-terminal as its terminal, so ctrl+c
+	// reaches it and everything it starts, and Stop can signal them all.
+	started, err := startPTY(cmd, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)})
+	return cmd, started, err
 }
 
 // pollable is a copy of the pseudo-terminal's main side that Go's poller watches, so closing it
