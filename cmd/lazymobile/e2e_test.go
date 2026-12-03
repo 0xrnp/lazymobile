@@ -414,6 +414,8 @@ func TestE2EAtEveryWidthTheHintsFitAndOnePaneShowsWhenNarrow(t *testing.T) {
 		t.Run(strconv.Itoa(cols), func(t *testing.T) {
 			w := newWorld(t)
 			sc := w.runHere(cols, 30)
+			// The tool can show before the rest of the frame is drawn.
+			sc.wait(2*time.Second, "ctrl+o log", "ctrl+] dashboard")
 			if hints := sc.row(-1); !strings.Contains(hints, "ctrl+o log") || !strings.Contains(hints, "ctrl+] dashboard") {
 				t.Errorf("the hints: %q", hints)
 			}
