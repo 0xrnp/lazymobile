@@ -3,6 +3,10 @@
 What changed in each version. The program has these notes built in: `lazymobile changelog` prints
 them, and the dashboard shows what is new once after an upgrade.
 
+## Unreleased
+
+- Android 17 (API 37) devices and AVDs now show as "17" instead of "API 37".
+
 ## 0.5.0 - 2026-11-26
 
 ### Run and report

@@ -64,7 +64,7 @@ func TestSerialsAndAddresses(t *testing.T) {
 }
 
 func TestReleaseForAPI(t *testing.T) {
-	for api, want := range map[string]string{"36": "16", "32": "12L", "99": "API 99", "": "", "Baklava": ""} {
+	for api, want := range map[string]string{"37": "17", "36": "16", "32": "12L", "99": "API 99", "": "", "Baklava": ""} {
 		if got := ReleaseForAPI(api); got != want {
 			t.Errorf("ReleaseForAPI(%q) = %q, want %q", api, got, want)
 		}
