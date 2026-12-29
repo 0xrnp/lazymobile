@@ -11,7 +11,7 @@ import (
 // Android versions by API level, for display only.
 var releases = map[int]string{
 	21: "5.0", 22: "5.1", 23: "6", 24: "7.0", 25: "7.1", 26: "8.0", 27: "8.1", 28: "9", 29: "10",
-	30: "11", 31: "12", 32: "12L", 33: "13", 34: "14", 35: "15", 36: "16",
+	30: "11", 31: "12", 32: "12L", 33: "13", 34: "14", 35: "15", 36: "16", 37: "17",
 }
 
 // ReleaseForAPI is "16" for API 36, and "API 99" for a level this table does not know yet.
