@@ -3,11 +3,13 @@
 What changed in each version. The program has these notes built in: `lazymobile changelog` prints
 them, and the dashboard shows what is new once after an upgrade.
 
-## Unreleased
+## 0.5.1 - 2026-12-29
 
 - Android 17 (API 37) AVDs and system images now show as "17" instead of "API 37".
 - Built with Go 1.27.5, which fixes security issues in its standard library. Building from source
   needs that version or newer.
+- On Linux, `lazymobile run --here` and the MCP `run_start` tool try a second terminal when the
+  system refuses the first, instead of failing with "operation not permitted".
 
 ## 0.5.0 - 2026-11-26
 
