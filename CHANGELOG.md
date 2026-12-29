@@ -5,7 +5,9 @@ them, and the dashboard shows what is new once after an upgrade.
 
 ## Unreleased
 
-- Android 17 (API 37) devices and AVDs now show as "17" instead of "API 37".
+- Android 17 (API 37) AVDs and system images now show as "17" instead of "API 37".
+- Built with Go 1.27.5, which fixes security issues in its standard library. Building from source
+  needs that version or newer.
 
 ## 0.5.0 - 2026-11-26
 
